@@ -1,0 +1,11 @@
+# Local build/editor files
+*.pdb
+*.user
+*.suo
+.vs/
+obj/
+
+# Local game files, backups and test fixtures
+.oasis-cg-backup/
+test-fixtures/
+savedata/
