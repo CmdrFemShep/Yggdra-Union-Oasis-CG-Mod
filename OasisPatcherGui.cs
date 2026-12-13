@@ -69,7 +69,7 @@ internal sealed class OasisPatcherForm : Form
 
     public OasisPatcherForm()
     {
-        Text = "Oasis artwork patcher";
+        Text = "Oasis artwork patcher 2.1";
         BackColor = BackgroundColor;
         ForeColor = TextColor;
         Font = new Font("Segoe UI", 9.5f);
