@@ -26,7 +26,7 @@ foreach ($inputFile in @($sources) + @($manifest)) {
     }
 }
 
-$output = Join-Path $PSScriptRoot 'Oasis-CG-Patcher-v2.1.exe'
+$output = Join-Path $PSScriptRoot 'Oasis-CG-Patcher-v2.2.exe'
 $arguments = @(
     '/nologo',
     '/target:winexe',

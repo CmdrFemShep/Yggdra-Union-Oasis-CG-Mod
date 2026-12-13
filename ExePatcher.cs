@@ -15,7 +15,7 @@ namespace OasisPatcher
         public const string SourceSha256 = "16d5191f51f14fac0a860b27125efc31c0a9ac5b528034cad6d2b62cafdab817";
         public const string PatchedSha256 = "6076e853804f07532581221ae8e1f40fde3c8d32a44feeaf7dc2ee15b9867b93";
         public const string SourceScriptSha256 = "103e1192e6b945123f467d5a1509bf8fc6237bac0f02ef6c584fcfdd2bd8941a";
-        public const string PatchedScriptSha256 = "47d59e80837962894ccc8ad841862e2572627be4f91f33b10a207579f6cb5e3b";
+        public const string PatchedScriptSha256 = "4896446c26dac3410451290eddec4e9101684d1b7d3a58f305c67aeffdea35fe";
 
         private const uint TableRva = 0x2E53C0;
         private const int TableFileOffset = 0x2E31C0;
@@ -332,19 +332,18 @@ namespace OasisPatcher
             Require(Sha256(original) == SourceScriptSha256,
                 "Unsupported or already modified Stage10-1.bin script. The original supported script is required.");
             byte[] expected = { 0x42, 0x0A, 0x00, 0x4B, 0x00, 0x01, 0x00, 0xC7, 0x00, 0x04 };
-            // Keep every original command and text address in place. The Mint
-            // line shares its earlier portrait cue with another line, so give
-            // only the Mint line a small native call/return block at the end.
+            // Use the existing portrait72 cue at the reaction line, after the
+            // background CG begins. Keep the earlier Mint dialogue untouched.
             Require(original.Length == 0xC30C, "Unexpected original scene length.");
             Require(Matches(original, 0xADF5, new byte[] { 0x46,0x07,0x00,0x31,0xBE,0x00,0x00 }),
                 "Unexpected Elemina Mint dialogue command.");
-            Require(Matches(original, 0xADE4, new byte[] { 0x42,0x0A,0x00,0x0D,0x00,0x00,0x00,0x00,0x00,0x05 }),
-                "Unexpected Yggdra portrait layout.");
+            Require(Matches(original, 0xAE20, new byte[] { 0x2B,0x06,0x01,0x00,0x48,0x00 }) &&
+                Matches(original, 0xAE26, new byte[] { 0x42,0x0A,0x00,0x0D,0x00,0x00,0x00,0x00,0x00,0x05 }),
+                "Unexpected Yggdra reaction portrait command.");
             Require(Matches(original, 0xAE3C, new byte[] { 0x2B,0x06,0x01,0x00,0x49,0x00 }) &&
                 Matches(original, 0xAE42, new byte[] { 0x42,0x0A,0x00,0x0D,0x00,0x00,0x00,0x00,0x00,0x05 }),
                 "Unexpected Yggdra scream portrait command.");
-            byte[] patched = new byte[original.Length + 19];
-            Buffer.BlockCopy(original, 0, patched, 0, original.Length);
+            byte[] patched = (byte[])original.Clone();
             foreach (int offset in ScriptOffsets)
             {
                 Require(Matches(original, offset, expected), "Unexpected oasis fairy command at 0x" + offset.ToString("X"));
@@ -352,18 +351,9 @@ namespace OasisPatcher
                 // visibility, layout, and every other command byte unchanged.
                 W16(patched, offset + 3, NewPortraitId);
             }
-            // Script07/type0 retains the current script frame base, including
-            // when a trainer uses a private replay copy. Its native return
-            // resumes at ADFC, immediately after the original dialogue site.
-            byte[] mintCall = { 0x07,0x07,0x00,0x0C,0xC3,0x00,0x00 };
-            Buffer.BlockCopy(mintCall, 0, patched, 0xADF5, mintCall.Length);
-            Buffer.BlockCopy(original, 0xADE4, patched, original.Length, 10);
-            W16(patched, original.Length + 3, 72);
-            patched[original.Length + 5] = 1; // Load bustup72 for this line.
-            Buffer.BlockCopy(original, 0xADF5, patched, original.Length + 10, 7);
-            patched[original.Length + 17] = 0x06;
-            patched[original.Length + 18] = 0x02;
-            // Existing override AE3C already chooses bustup73 for the scream.
+            // The existing overrides select72 for "!?" and73 for the scream.
+            // Enable their loaders without adding or moving any commands.
+            patched[0xAE2B] = 1;
             patched[0xAE47] = 1;
             Require(Sha256(patched) == PatchedScriptSha256, "Script output failed the reference SHA-256 check.");
             return patched;
