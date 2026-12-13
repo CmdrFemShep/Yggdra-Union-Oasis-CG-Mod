@@ -20,6 +20,7 @@ Download The program and the patched CG from the releases section see the image 
 
 
 ## Screenshots
+<img width="922" height="916" alt="Screenshot 2026-12-12 151626" src="https://github.com/user-attachments/assets/f37c2bb9-3664-4f36-8970-1abee93f1678" />
 
 
 
