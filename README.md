@@ -15,7 +15,7 @@ I haven't reached that part of the game yet, so it's hard for me to confirm that
 
 ## Installation
 
-Download The program and the patched CG from the releases section see the image below you will need to drag and drop each file manually this is how it should all look with each file in its proper place and after then you click patch.
+Download The program and the patched CG from the releases section see the image below you will need to drag and drop each file manually this is how it should all look with each file in its proper place and after then you click patch. ZIP Password is: sneed
 
 
 
